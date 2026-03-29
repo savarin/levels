@@ -19,11 +19,10 @@ const (
 
 func loadWords() ([]string, error) {
 	f, err := os.Open(path)
-	defer f.Close()
-
 	if err != nil {
 		return nil, err
 	}
+	defer f.Close()
 
 	w := make([]string, 0)
 	s := bufio.NewScanner(f)
