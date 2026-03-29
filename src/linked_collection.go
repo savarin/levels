@@ -102,7 +102,7 @@ func (iter *LinkedListIterator) Next() bool {
 		return false
 	}
 
-	if len(iter.limit) > 0 && string(iter.node.item.Key) > string(iter.limit) {
+	if len(iter.limit) > 0 && string(iter.node.item.Key) >= string(iter.limit) {
 		return false
 	}
 
