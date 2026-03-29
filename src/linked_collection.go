@@ -115,9 +115,15 @@ func (iter *LinkedListIterator) Error() error {
 }
 
 func (iter *LinkedListIterator) Key() []byte {
+	if iter.node == iter.db.head || iter.node == iter.db.tail {
+		return nil
+	}
 	return iter.node.item.Key
 }
 
 func (iter *LinkedListIterator) Value() []byte {
+	if iter.node == iter.db.head || iter.node == iter.db.tail {
+		return nil
+	}
 	return iter.node.item.Value
 }
