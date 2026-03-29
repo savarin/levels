@@ -80,6 +80,9 @@ func (db LinkedListDB) Delete(key []byte) error {
 }
 
 func (db LinkedListDB) RangeScan(start, limit []byte) (Iterator, error) {
+	if len(limit) > 0 && string(start) > string(limit) {
+		return nil, ValueError
+	}
 	node := db.first(start)
 	return &LinkedListIterator{db: &db, node: node, start: start, limit: limit}, nil
 }

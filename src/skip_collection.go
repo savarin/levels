@@ -127,6 +127,9 @@ func (db *SkipListDB) Delete(key []byte) error {
 }
 
 func (db *SkipListDB) RangeScan(start, limit []byte) (Iterator, error) {
+	if len(limit) > 0 && string(start) > string(limit) {
+		return nil, ValueError
+	}
 	previous := db.findPrevious(start)
 	node := previous[0].next[0]
 	return &SkipListIterator{db: db, node: node, start: start, limit: limit}, nil
