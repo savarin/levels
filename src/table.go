@@ -125,6 +125,24 @@ func (t Table) findKey(offsetStart, offsetEnd uint32, key []byte) (value []byte,
 		if string(key) == string(currentKey) {
 			break
 		}
+
+		// Skip value bytes for non-matching entry
+		var valueLength uint32
+		err = binary.Read(reader, binary.LittleEndian, &valueLength)
+		if err != nil {
+			if err == io.EOF {
+				return nil, KeyError
+			}
+			return nil, fmt.Errorf("reading value length for skip: %s", err)
+		}
+		skipBuf := make([]byte, valueLength)
+		_, err = reader.Read(skipBuf)
+		if err != nil {
+			if err == io.EOF {
+				return nil, fmt.Errorf("corrupted block: end of block while skipping value")
+			}
+			return nil, fmt.Errorf("skipping value: %s", err)
+		}
 	}
 
 	var valueLength uint32
