@@ -7,8 +7,9 @@ import (
 )
 
 type Table struct {
-	reader      ReaderSeeker
-	sparseIndex []sparseIndexEntry
+	reader           ReaderSeeker
+	sparseIndex      []sparseIndexEntry
+	sparseIndexStart uint32
 }
 
 func Open(r ReaderSeeker) (ImmutableDB, error) {
@@ -81,12 +82,16 @@ func Open(r ReaderSeeker) (ImmutableDB, error) {
 	}
 
 	return &Table{
-		reader:      r,
-		sparseIndex: sparseIndex,
+		reader:           r,
+		sparseIndex:      sparseIndex,
+		sparseIndexStart: uint32(indexStart),
 	}, nil
 }
 
 func (t Table) getBlock(key []byte) (offsetStart, offsetEnd uint32, isOffset bool) {
+	if len(t.sparseIndex) == 0 {
+		return 0, 0, false
+	}
 	for i := 1; i < len(t.sparseIndex); i++ {
 		keyEnd := t.sparseIndex[i].key
 
@@ -95,7 +100,7 @@ func (t Table) getBlock(key []byte) (offsetStart, offsetEnd uint32, isOffset boo
 		}
 	}
 
-	return 0, 0, false
+	return t.sparseIndex[len(t.sparseIndex)-1].offset, t.sparseIndexStart, true
 }
 
 func (t Table) findKey(offsetStart, offsetEnd uint32, key []byte) (value []byte, err error) {
