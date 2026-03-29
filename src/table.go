@@ -201,6 +201,10 @@ func (t Table) RangeScan(start, limit []byte) (Iterator, error) {
 		return nil, ValueError
 	}
 
+	if len(t.sparseIndex) == 0 {
+		return &SimpleIterator{}, nil
+	}
+
 	keyStart := t.sparseIndex[0].key
 	keyEnd := t.sparseIndex[len(t.sparseIndex)-1].key
 
