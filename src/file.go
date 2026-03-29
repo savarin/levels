@@ -47,6 +47,10 @@ func Flush(db DB, w io.Writer) error {
 		return fmt.Errorf("range scan for flush: %w", err)
 	}
 
+	if iter.Key() == nil {
+		return nil
+	}
+
 	var sparseIndex []sparseIndexEntry
 	var nextCheckpoint uint64
 
