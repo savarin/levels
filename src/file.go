@@ -42,7 +42,10 @@ func Flush(db DB, w io.Writer) error {
 		Writer: w,
 	}
 
-	iter, _ := db.RangeScan([]byte{}, []byte{})
+	iter, err := db.RangeScan([]byte{}, []byte{})
+	if err != nil {
+		return fmt.Errorf("range scan for flush: %w", err)
+	}
 
 	var sparseIndex []sparseIndexEntry
 	var nextCheckpoint uint32
