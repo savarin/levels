@@ -16,7 +16,7 @@ type sparseIndexEntry struct {
 }
 
 type simpleWriter struct {
-	Offset uint32
+	Offset uint64
 	Writer io.Writer
 }
 
@@ -27,7 +27,7 @@ func (w *simpleWriter) Write(b []byte) error {
 		return err
 	}
 
-	w.Offset += uint32(n)
+	w.Offset += uint64(n)
 	return nil
 }
 
@@ -48,11 +48,11 @@ func Flush(db DB, w io.Writer) error {
 	}
 
 	var sparseIndex []sparseIndexEntry
-	var nextCheckpoint uint32
+	var nextCheckpoint uint64
 
 	var key, value []byte
 	var finalKey []byte
-	var finalOffset uint32
+	var finalOffset uint64
 
 	for {
 		startOffset := writer.Offset
@@ -64,11 +64,11 @@ func Flush(db DB, w io.Writer) error {
 		if nextCheckpoint <= startOffset {
 			e := sparseIndexEntry{
 				key:    key,
-				offset: startOffset,
+				offset: uint32(startOffset),
 			}
 
 			sparseIndex = append(sparseIndex, e)
-			nextCheckpoint = startOffset + uint32(blockSize)
+			nextCheckpoint = startOffset + uint64(blockSize)
 
 			finalKey = key
 		}
@@ -103,7 +103,7 @@ func Flush(db DB, w io.Writer) error {
 	if string(key) != string(finalKey) {
 		e := sparseIndexEntry{
 			key:    key,
-			offset: finalOffset,
+			offset: uint32(finalOffset),
 		}
 
 		sparseIndex = append(sparseIndex, e)
@@ -131,7 +131,7 @@ func Flush(db DB, w io.Writer) error {
 		}
 	}
 
-	err := writer.WriteLen(sparseIndexOffset)
+	err := writer.WriteLen(uint32(sparseIndexOffset))
 	if err != nil {
 		return fmt.Errorf("writing starting offset in sparse index: %s", err)
 	}
